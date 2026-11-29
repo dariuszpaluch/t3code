@@ -8,6 +8,22 @@ Record new fork-specific changes here. Use a stable change ID shared with the so
 
 Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstream pull request code that this branch merges is not marked, except the copied `server.priceUsage` code.
 
+<!-- # DPALUCH - changes BEGIN [nightly-20261129]: Retain fork features on current upstream main. -->
+
+## 2026-11-29
+
+### nightly-20261129
+
+- **Area:** upstream integration and desktop build.
+- **Change:** merge upstream main at `5a6be7105c` into `dpaluch-nightly`.
+- **Why:** update the app while keeping the fork customizations.
+- **Conflicts:** retain machine filters with upstream favicon fallbacks, session costs beside tasks and machine load, both Markdown test groups, and Obsidian links beside sandbox URLs. Use upstream's usage guide with the account-filter instructions retained.
+- **Files:** `apps/web/src/components/Sidebar.tsx`, `ChatMarkdown.browser.test.tsx`, `ChatView.tsx`, `apps/web/src/components/chat/ThreadDetailsPanel.tsx`, `ThreadDetailsUsage.tsx`, `threadDetailsItems.ts`, `packages/contracts/src/usage.ts`, `packages/shared/src/markdownHast.ts`, `docs/user/usage.md` and web translation catalogs. Other merged changes come from upstream.
+- **JSON record:** regenerate web translation catalogs from merged source, preserving upstream translations and fork labels. JSON does not permit inline markers.
+- **Validation:** pending checks and desktop packaging.
+
+<!-- # DPALUCH - changes END [nightly-20261129] -->
+
 <!-- # DPALUCH - changes BEGIN [nightly-20261124]: Retain fork customizations on current upstream main. -->
 
 ## 2026-11-24
