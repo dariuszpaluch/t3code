@@ -18,9 +18,10 @@ Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstr
 - **Change:** merge upstream main at `5a6be7105c` into `dpaluch-nightly`.
 - **Why:** update the app while keeping the fork customizations.
 - **Conflicts:** retain machine filters with upstream favicon fallbacks, session costs beside tasks and machine load, both Markdown test groups, and Obsidian links beside sandbox URLs. Use upstream's usage guide with the account-filter instructions retained.
-- **Files:** `apps/web/src/components/Sidebar.tsx`, `ChatMarkdown.browser.test.tsx`, `ChatView.tsx`, `apps/web/src/components/chat/ThreadDetailsPanel.tsx`, `ThreadDetailsUsage.tsx`, `threadDetailsItems.ts`, `packages/contracts/src/usage.ts`, `packages/shared/src/markdownHast.ts`, `docs/user/usage.md` and web translation catalogs. Other merged changes come from upstream.
+- **Files:** `apps/web/src/components/Sidebar.tsx`, `ChatMarkdown.browser.test.tsx`, `ChatView.tsx`, `apps/web/src/components/chat/ThreadDetailsPanel.tsx`, `ThreadDetailsUsage.tsx`, `threadDetailsItems.ts`, `packages/contracts/src/usage.ts`, `packages/shared/src/markdownHast.ts`, `docs/user/usage.md`, `apps/server/src/usage/UsageService.test.ts` and web translation catalogs. Other merged changes come from upstream.
 - **JSON record:** regenerate web translation catalogs from merged source, preserving upstream translations and fork labels. JSON does not permit inline markers.
-- **Validation:** pending checks and desktop packaging.
+- **Compatibility:** update the existing account-ownership test for upstream's approved-instance history scope. The default home is no longer read after an instance moves to a custom home.
+- **Validation:** dependency installation, format, lint, knip, unused-patch validation, GraphQL generation, typechecks in 44 packages, all 745 tests across 41 files and React Compiler checks pass. Translation catalogs match source in web, mobile and desktop. The focused UsageService and ChatView run also passes all 103 tests. macOS arm64 packaging, payload validation and signature verification pass. The signed app is staged with the existing installer, which waits for the running app to close. Fork-only whitespace checks pass.
 
 <!-- # DPALUCH - changes END [nightly-20261129] -->
 

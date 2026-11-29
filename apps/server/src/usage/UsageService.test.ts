@@ -1973,8 +1973,10 @@ describe("UsageService", () => {
       assert.deepStrictEqual(claudeOwners, [
         { home: "claude", instances: ["claudeAgent", "claude-second-login"], sessions: 1 },
         { home: "claude-personal", instances: ["claude-personal"], sessions: 1 },
+        // # DPALUCH - changes BEGIN [nightly-20261129]: Match upstream's approved-instance history scope.
         // The default instance keeps reading the default home after its home moves.
-        { home: ".claude", instances: ["claudeAgent"], sessions: 0 },
+        // { home: ".claude", instances: ["claudeAgent"], sessions: 0 },
+        // # DPALUCH - changes END [nightly-20261129]
       ]);
     }),
   );
