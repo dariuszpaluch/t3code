@@ -31,7 +31,7 @@ export function WorkJiraTicketLink(props: {
       href={ticket.url}
       // # DPALUCH - changes BEGIN [nightly-20261118]: Preserve the ticket key in the translated label.
       // aria-label={`Open ${ticket.key} in Jira`}
-      aria-label={gt("Open {ticket} in Jira", { ticket: ticket.key })}
+      aria-label={gt`Open ${{ ticket: ticket.key }} in Jira`}
       // # DPALUCH - changes END [nightly-20261118]
       className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-accent hover:text-foreground"
       onClick={(event) => {

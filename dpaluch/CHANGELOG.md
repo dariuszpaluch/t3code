@@ -8,6 +8,22 @@ Record new fork-specific changes here. Use a stable change ID shared with the so
 
 Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstream pull request code that this branch merges is not marked, except the copied `server.priceUsage` code.
 
+<!-- # DPALUCH - changes BEGIN [nightly-20261204]: Keep fork features on the latest upstream nightly. -->
+
+## 2026-12-04
+
+### nightly-20261204
+
+- **Area:** nightly integration and desktop build.
+- **Change:** merge upstream `v0.1.14-nightly.20261204.5690` (`a86306b39d`) into `dpaluch-nightly`.
+- **Why:** update the app while keeping the fork customizations.
+- **Compatibility:** retain account ownership for provider transcripts, including retired Grok sources. Keep machine filtering with route reveal and project controls. Add session cost and cache to the movable details card. Convert fork UI messages to upstream's tagged translation syntax.
+- **Files:** `apps/server/src/usage/UsageService.ts`, `apps/web/src/state/usage.ts`, `apps/web/src/components/Sidebar.tsx`, `components/usage/UsagePage.tsx`, `components/chat/ThreadDetailsPanel.tsx`, `ThreadDetailsUsage.tsx`, `threadDetailsItems.ts`, `threadDetailsItems.test.ts`, and `WorkJiraTicketLink.tsx`. Other merged changes come from upstream.
+- **JSON record:** regenerate web translation catalogs from merged source, preserving upstream and fork messages. JSON does not permit inline markers.
+- **Validation:** dependency installation and web translation generation pass. Changed-file checks and macOS packaging follow this merge.
+
+<!-- # DPALUCH - changes END [nightly-20261204] -->
+
 <!-- # DPALUCH - changes BEGIN [nightly-20261129]: Retain fork features on current upstream main. -->
 
 ## 2026-11-29

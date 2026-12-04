@@ -1,5 +1,6 @@
 import {
   defaultInstanceIdForDriver,
+  providerInstanceConfigEnabledFlag,
   ProviderInstanceId,
   resolveProviderInstanceEnabled,
   type UsageAccessRequest,
@@ -40,11 +41,13 @@ import * as ServerSettings from "../serverSettings.ts";
 import { BUILT_IN_USAGE_DRIVERS, type BuiltInUsageReadersEnv } from "../provider/builtInDrivers.ts";
 import type { ProviderDriver } from "@t3tools/provider-core/server/driver";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
+import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import type {
   ProviderUsageInstance,
   TranscriptUsageFormat,
   UsageRecord,
 } from "@t3tools/provider-core/server/usage";
+import { grokUsageFormat } from "./grokTranscriptUsage.ts";
 import {
   canonicalModelFilter,
   resolveModelAliases,
@@ -112,6 +115,7 @@ const providerRateModels = new Map(
 const transcriptFormats = new Map(
   transcriptReaders.map(({ reader }) => [reader.provider, reader.format] as const),
 );
+transcriptFormats.set("grok", grokUsageFormat);
 
 interface TranscriptSource {
   readonly provider: UsageProviderKind;
@@ -466,70 +470,60 @@ export const make = Effect.gen(function* () {
       return true;
     };
     // # DPALUCH - changes END [account-usage]
-    for (const { driver, reader } of transcriptReaders) {
-      const { provider, format } = reader;
-      // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
-
-      // const directories = yield* Effect.forEach(
-      //   yield* usageInstances(driver, settings),
-      //   (instance) => reader.directories(instance, { awaitRefresh }),
-      // );
-      const directories = yield* Effect.forEach(
-        yield* usageInstances(driver, settings),
+    const sources = yield* Effect.forEach(transcriptReaders, ({ driver, reader }) =>
+      Effect.gen(function* () {
+        const directories = yield* Effect.forEach(
+          yield* usageInstances(driver, settings),
+          // # DPALUCH - changes BEGIN [nightly-20261204]: Retain account ownership in upstream transcript discovery.
+          // (instance) => reader.directories(instance, { awaitRefresh }),
+          (instance) =>
+            Effect.map(reader.directories(instance, { awaitRefresh }), (entries) =>
+              entries.map((entry) => ({ ...entry, instanceId: instance.instanceId })),
+            ),
+          // # DPALUCH - changes END [nightly-20261204]
+        );
+        return {
+          provider: reader.provider,
+          format: reader.format,
+          directories: directories.flat(),
+        };
+      }),
+    );
+    // The retired ACP driver still has transcripts on disk. Honor existing usage grants.
+    const grokDirectories = yield* Effect.forEach(
+      Object.values(settings.providerInstances).filter(
         (instance) =>
-          Effect.map(reader.directories(instance, { awaitRefresh }), (entries) =>
-            entries.map((entry) => ({ ...entry, instanceId: instance.instanceId })),
-          ),
-      );
-      // # DPALUCH - changes END [account-usage]
-      // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
-      /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
-      // for (const { dir: directory, fileName, refreshing } of directories.flat()) {
-      //   if (refreshing) {
-      //     const key = `${provider}\0${directory}`;
-      //     if (seen.has(key)) continue;
-      //     seen.add(key);
-      //     pending.push({ provider, dir: directory, volumeId: "", files: [], refreshing });
-      //     continue;
-      //   }
-      //   const sourceKey = provider + "\0" + directory;
-      //   const previous = sourceCache.get(sourceKey);
-      //   const dir = yield* fileSystem
-      //     .realPath(directory)
-      //     .pipe(Effect.orElseSucceed(() => previous?.dir ?? directory));
-      //   const currentVolumeId = yield* Effect.promise(() => readDirectoryVolumeId(dir));
-      //   const hasRetainedHistory = fileCache
-      //     .entries()
-      //     .some(
-      //       ([filePath, entry]) =>
-      //         entry.provider === provider &&
-      //         entry.mtimeMs >= retentionCutoffMs &&
-      //         (entry.records.length + entry.tailRecords.length > 0 || entry.malformedRecords > 0) &&
-      //         isWithinDirectory(filePath, dir),
-      //     );
-      //   const volumeId =
-      //     previous?.dir === dir && (hasRetainedHistory || !currentVolumeId)
-      //       ? previous.volumeId || currentVolumeId
-      //       : currentVolumeId;
-      //   if (previous?.dir !== dir || previous.volumeId !== volumeId) {
-      //     sourceCache.set(sourceKey, { dir, volumeId });
-      //     cacheDirty = true;
-      //   }
-      //   const key = `${provider}\0${dir}`;
-      //   if (seen.has(key)) continue;
-      //   seen.add(key);
-      //   const sourceId = yield* physicalSourceId(dir);
-      //   dirs.push({
-      //     provider,
-      //     format,
-      //     dir,
-      //     volumeId,
-      //     ...(sourceId === undefined ? {} : { physicalSourceId: sourceId }),
-      //     ...(fileName === undefined ? {} : { fileName }),
-      //   });
-      // }
-      /* oxlint-enable t3code/no-low-value-comments */
-      for (const { dir: directory, fileName, refreshing, instanceId } of directories.flat()) {
+          instance.driver === "grok" &&
+          instance.usageAccess === "allowed" &&
+          instance.enabled !== false &&
+          providerInstanceConfigEnabledFlag(instance.config) !== false &&
+          (instance.enabled === true ||
+            providerInstanceConfigEnabledFlag(instance.config) === true),
+      ),
+      (instance) =>
+        Effect.gen(function* () {
+          const environment = yield* mergeProviderInstanceEnvironment(
+            instance.environment?.filter(({ name }) => name.toUpperCase() === "GROK_HOME"),
+            hostEnvironment,
+          );
+          const home = yield* HostProcess.HomeDirectory;
+          return {
+            dir: path.resolve(
+              expandHomePath(environment.GROK_HOME?.trim() || path.join(home, ".grok"), home),
+              "sessions",
+            ),
+            fileName: "updates.jsonl",
+            // # DPALUCH - changes BEGIN [nightly-20261204]: Attribute retired Grok transcripts to their account.
+            instanceId: instance.instanceId,
+            // # DPALUCH - changes END [nightly-20261204]
+          };
+        }),
+    );
+    sources.push({ provider: "grok", format: grokUsageFormat, directories: grokDirectories });
+    for (const { provider, format, directories } of sources) {
+      // # DPALUCH - changes BEGIN [nightly-20261204]: Retain account ownership while scanning upstream sources.
+      // for (const { dir: directory, fileName, refreshing } of directories) {
+      for (const { dir: directory, fileName, refreshing, instanceId } of directories) {
         if (refreshing) {
           const key = `${provider}\0${directory}`;
           if (addInstance(key, instanceId)) continue;
@@ -585,6 +579,7 @@ export const make = Effect.gen(function* () {
         dirs.push(source);
       }
       // # DPALUCH - changes END [account-usage]
+      // # DPALUCH - changes END [nightly-20261204]
     }
     return { dirs, pending };
   });
