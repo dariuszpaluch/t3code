@@ -20,7 +20,7 @@ Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstr
 - **Compatibility:** retain account ownership for provider transcripts, including retired Grok sources. Keep machine filtering with route reveal and project controls. Add session cost and cache to the movable details card. Convert fork UI messages to upstream's tagged translation syntax.
 - **Files:** `apps/server/src/usage/UsageService.ts`, `apps/web/src/state/usage.ts`, `apps/web/src/components/Sidebar.tsx`, `components/usage/UsagePage.tsx`, `components/chat/ThreadDetailsPanel.tsx`, `ThreadDetailsUsage.tsx`, `threadDetailsItems.ts`, `threadDetailsItems.test.ts`, and `WorkJiraTicketLink.tsx`. Other merged changes come from upstream.
 - **JSON record:** regenerate web translation catalogs from merged source, preserving upstream and fork messages. JSON does not permit inline markers.
-- **Validation:** dependency installation and web translation generation pass. Changed-file checks and macOS packaging follow this merge.
+- **Validation:** dependency installation, formatting, lint, unused-code checks, patch validation, GraphQL generation, typechecks in 44 packages, all 819 tests across 44 files, and React Compiler checks pass. Web, mobile and desktop translation catalogs match source. macOS arm64 packaging, payload validation and signature verification pass. Build `v0.1.14-nightly.20261204.5690-dpaluch.local-52120bb7cb` is staged with the existing installer, which waits for the running app to close. Fork whitespace checks pass. No interactive UI pass was run.
 
 <!-- # DPALUCH - changes END [nightly-20261204] -->
 
