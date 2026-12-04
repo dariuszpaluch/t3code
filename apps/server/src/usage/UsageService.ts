@@ -491,8 +491,11 @@ export const make = Effect.gen(function* () {
     );
     // The retired ACP driver still has transcripts on disk. Honor existing usage grants.
     const grokDirectories = yield* Effect.forEach(
-      Object.values(settings.providerInstances).filter(
-        (instance) =>
+      // # DPALUCH - changes BEGIN [nightly-20261204]: Read account IDs from the settings map keys.
+      // Object.values(settings.providerInstances).filter(
+      //   (instance) =>
+      Object.entries(settings.providerInstances).filter(
+        ([, instance]) =>
           instance.driver === "grok" &&
           instance.usageAccess === "allowed" &&
           instance.enabled !== false &&
@@ -500,7 +503,10 @@ export const make = Effect.gen(function* () {
           (instance.enabled === true ||
             providerInstanceConfigEnabledFlag(instance.config) === true),
       ),
-      (instance) =>
+      // # DPALUCH - changes END [nightly-20261204]
+      // # DPALUCH - changes BEGIN [nightly-20261204]: Keep the account ID with each transcript directory.
+      // (instance) =>
+      ([id, instance]) =>
         Effect.gen(function* () {
           const environment = yield* mergeProviderInstanceEnvironment(
             instance.environment?.filter(({ name }) => name.toUpperCase() === "GROK_HOME"),
@@ -514,10 +520,11 @@ export const make = Effect.gen(function* () {
             ),
             fileName: "updates.jsonl",
             // # DPALUCH - changes BEGIN [nightly-20261204]: Attribute retired Grok transcripts to their account.
-            instanceId: instance.instanceId,
+            instanceId: ProviderInstanceId.make(id),
             // # DPALUCH - changes END [nightly-20261204]
           };
         }),
+      // # DPALUCH - changes END [nightly-20261204]
     );
     sources.push({ provider: "grok", format: grokUsageFormat, directories: grokDirectories });
     for (const { provider, format, directories } of sources) {
