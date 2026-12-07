@@ -20,7 +20,7 @@ Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstr
 - **Compatibility:** retain Obsidian links, session cost and cache, machine filtering with upstream search changes, and account filters with upstream's set comparison fix. Keep fork regression coverage while accepting upstream's deliberate test cleanup.
 - **Files:** `apps/mobile/src/lib/markdownLinks.ts` and its test; `apps/server/src/usage/UsageService.test.ts`; `apps/web/src/components/ChatMarkdown.browser.test.tsx`, `ChatView.tsx`, `Sidebar.tsx`, `Sidebar.logic.test.ts`, `usage/UsagePage.tsx`, `usage/usagePagePreferences.test.ts`, `usage/usageProviders.test.ts`; `apps/web/src/state/usage.ts`, `apps/web/src/uiStateStore.test.ts`, `packages/shared/src/usageMerge.test.ts`, and web translation catalogs. Other merged changes come from upstream.
 - **JSON record:** regenerate web translation catalogs from merged source, preserving upstream and fork messages. JSON does not permit inline markers.
-- **Validation:** dependency installation, changed-file checks and macOS packaging follow this merge.
+- **Validation:** dependency installation, formatting, lint, unused-code checks, patch validation, GraphQL generation, translation catalogs, typechecks in 54 packages, all 441 tests across 38 files, and React Compiler checks pass. macOS arm64 packaging, payload validation and signature verification pass. Build `v0.1.15-nightly.20261207.5851-dpaluch.local-47bc3586b5` is staged with the existing installer, which waits for the running app to close. Fork whitespace checks pass. No interactive UI pass was run.
 
 <!-- # DPALUCH - changes END [nightly-20261207] -->
 
