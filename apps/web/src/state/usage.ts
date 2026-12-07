@@ -39,6 +39,7 @@ import { m } from "../i18n/messages";
 export interface EnvironmentUsageStatus {
   readonly environmentId: EnvironmentId;
   readonly label: string;
+  readonly pinned: boolean;
   readonly isPending: boolean;
   readonly canReadDiagnostics: boolean;
   /** Agents still waiting for a usage access answer that this session may save. */
@@ -69,6 +70,7 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
         statuses.push({
           environmentId,
           label: presentation.entry.target.label,
+          pinned: presentation.entry.pinned === true,
           isConnected,
           ...access,
           accessRequests: [],
@@ -89,13 +91,17 @@ const usageByWindowAtom = Atom.family((windowKey: string) =>
       statuses.push({
         environmentId,
         label: presentation.entry.target.label,
+        pinned: presentation.entry.pinned === true,
         isPending: result.waiting,
         canReadDiagnostics: true,
-        accessRequests: unansweredUsageAccessRequests({
-          canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
-          summary,
-          config: get(serverEnvironment.configValueAtom(environmentId)),
-        }),
+        accessRequests:
+          (summary?.accessRequests?.length ?? 0) === 0
+            ? []
+            : unansweredUsageAccessRequests({
+                canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
+                summary,
+                config: get(serverEnvironment.configValueAtom(environmentId)),
+              }),
         isConnected,
         error:
           result._tag === "Failure" ? m(msg("This environment could not report usage.")) : null,
@@ -145,6 +151,15 @@ const NO_HIDDEN_PROVIDERS: ReadonlySet<UsageProviderKind> = new Set();
 // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
 const NO_HIDDEN_SOURCES: ReadonlySet<string> = new Set();
 // # DPALUCH - changes END [account-usage]
+
+function sameSet<T>(a: ReadonlySet<T> | null, b: ReadonlySet<T> | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || a.size !== b.size) return false;
+  for (const value of a) {
+    if (!b.has(value)) return false;
+  }
+  return true;
+}
 
 // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
 /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
@@ -282,9 +297,9 @@ export function useUsage(
   /* oxlint-enable t3code/no-low-value-comments */
   if (
     derived.environments !== environments ||
-    derived.selectedEnvironmentIds !== selectedEnvironmentIds ||
-    derived.hiddenProviders !== hiddenProviders ||
-    derived.hiddenSources !== hiddenSources
+    !sameSet(derived.selectedEnvironmentIds, selectedEnvironmentIds) ||
+    !sameSet(derived.hiddenProviders, hiddenProviders) ||
+    !sameSet(derived.hiddenSources, hiddenSources)
   ) {
     current = deriveSelection(environments, selectedEnvironmentIds, hiddenProviders, hiddenSources);
     setDerived(current);
@@ -346,9 +361,9 @@ export function useUsage(
     answeredCount > 0 &&
     (lastAnswered?.merged !== merged ||
       lastAnswered.window !== input ||
-      lastAnswered.selection !== selectedEnvironmentIds ||
-      lastAnswered.hidden !== hiddenProviders ||
-      lastAnswered.hiddenSources !== hiddenSources)
+      !sameSet(lastAnswered.selection, selectedEnvironmentIds) ||
+      !sameSet(lastAnswered.hidden, hiddenProviders) ||
+      !sameSet(lastAnswered.hiddenSources, hiddenSources))
   ) {
     setLastAnswered({
       window: input,
@@ -367,9 +382,10 @@ export function useUsage(
   //     ? lastAnswered
   //     : null;
   const kept =
-    lastAnswered?.selection === selectedEnvironmentIds &&
-    lastAnswered.hidden === hiddenProviders &&
-    lastAnswered.hiddenSources === hiddenSources
+    lastAnswered !== null &&
+    sameSet(lastAnswered.selection, selectedEnvironmentIds) &&
+    sameSet(lastAnswered.hidden, hiddenProviders) &&
+    sameSet(lastAnswered.hiddenSources, hiddenSources)
       ? lastAnswered
       : null;
   // # DPALUCH - changes END [account-usage]

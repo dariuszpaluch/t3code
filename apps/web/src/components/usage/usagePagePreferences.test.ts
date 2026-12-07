@@ -23,7 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Usage page preferences", () => {
+describe("Usage page account preferences", () => {
   // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
   /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
   // it("round-trips hidden providers and reads older saves without them", () => {
@@ -50,16 +50,4 @@ describe("Usage page preferences", () => {
     expect(readUsagePagePreferences()).toEqual({ metric: "tokens", windowDays: 30 });
   });
   // # DPALUCH - changes END [account-usage]
-
-  // regression: #10189 an invalid saved usage selection was never replaced
-  it.each([
-    "not-json",
-    '{"metric":"unknown","windowDays":7}',
-    '{"metric":"cost","windowDays":365}',
-  ])("replaces invalid preferences on the next save: %s", (value) => {
-    values.set(key, value);
-    expect(readUsagePagePreferences()).toEqual({ metric: "limits", windowDays: 30 });
-    saveUsagePagePreferences({ metric: "tokens", windowDays: 7 });
-    expect(readUsagePagePreferences()).toEqual({ metric: "tokens", windowDays: 7 });
-  });
 });

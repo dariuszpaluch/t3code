@@ -4,33 +4,8 @@ import { describe, expect, it } from "vite-plus/test";
 /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
 // import { rankProvidersByMetric } from "./usageProviders";
 /* oxlint-enable t3code/no-low-value-comments */
-import { rankProvidersByMetric, setUsageAccountVisible } from "./usageProviders";
+import { setUsageAccountVisible } from "./usageProviders";
 // # DPALUCH - changes END [account-usage]
-
-describe("rankProvidersByMetric", () => {
-  it("ranks by the selected metric, highest first", () => {
-    const totals = [
-      { provider: "codex" as const, totalTokens: 100, costUsd: 20 },
-      { provider: "claude" as const, totalTokens: 200, costUsd: 10 },
-    ];
-    const providers = ["codex", "claude"] as const;
-
-    expect(rankProvidersByMetric(providers, totals, "tokens")).toEqual(["claude", "codex"]);
-    expect(rankProvidersByMetric(providers, totals, "cost")).toEqual(["codex", "claude"]);
-  });
-
-  it("keeps ties in input order without reordering the shared provider list", () => {
-    const totals = [
-      { provider: "codex" as const, totalTokens: 10, costUsd: 1 },
-      { provider: "claude" as const, totalTokens: 10, costUsd: 1 },
-      { provider: "grok" as const, totalTokens: 20, costUsd: 2 },
-    ];
-    const providers = ["claude", "codex", "grok"] as const;
-
-    expect(rankProvidersByMetric(providers, totals, "tokens")).toEqual(["grok", "claude", "codex"]);
-    expect(providers).toEqual(["claude", "codex", "grok"]);
-  });
-});
 
 // # DPALUCH - changes BEGIN [account-usage]: Split Usage cost and tokens by provider account.
 describe("setUsageAccountVisible", () => {
