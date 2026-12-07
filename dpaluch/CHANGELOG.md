@@ -8,6 +8,22 @@ Record new fork-specific changes here. Use a stable change ID shared with the so
 
 Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstream pull request code that this branch merges is not marked, except the copied `server.priceUsage` code.
 
+<!-- # DPALUCH - changes BEGIN [obsidian-click-ipc]: Restore note opening after desktop popup restrictions. -->
+
+## 2026-12-07
+
+### obsidian-click-ipc
+
+- **Area:** Markdown links in the desktop app.
+- **Change:** send validated Obsidian note links through desktop IPC on primary and middle clicks, including clicks with modifier keys.
+- **Why:** upstream's popup handler now accepts only web URLs. Letting Chromium open an Obsidian link in a new window silently drops it.
+- **Files:** `apps/web/src/components/ChatMarkdown.tsx`.
+- **Compatibility:** retain the existing Obsidian navigation validator and desktop shell checks. Browser and mobile link handling is unchanged.
+- **Proof:** a temporary adaptation of the existing Markdown permissions test fails before the fix and passes after it. Primary, modified and middle clicks reach the desktop shell with the original URL. Restore the original test after verification; no permanent callback-wiring test is added.
+- **Validation:** existing link tests, changed-file checks and macOS packaging follow this fix.
+
+<!-- # DPALUCH - changes END [obsidian-click-ipc] -->
+
 <!-- # DPALUCH - changes BEGIN [nightly-20261207]: Keep fork features on the latest upstream nightly. -->
 
 ## 2026-12-07

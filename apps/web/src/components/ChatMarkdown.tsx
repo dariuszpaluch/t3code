@@ -1556,14 +1556,29 @@ const CHAT_MARKDOWN_COMPONENTS = {
               // Open desktop Alt-clicks before Chromium downloads them so link routers can read the held key.
               // Editor links also go over IPC: the desktop popup handler only passes web links.
               // Localhost links too, on every client: the environment's loopback may be another machine's.
+              // # DPALUCH - changes BEGIN [obsidian-click-ipc]: Open validated Obsidian links through desktop IPC.
+              /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
+              // if (
+              //   (isElectron && (event.altKey || isLocalEditorFileHref(href))) ||
+              //   loopbackWebPort(href) !== null
+              // ) {
+              //   event.preventDefault();
+              //   event.stopPropagation();
+              //   void openExternalLink(href);
+              // }
+              /* oxlint-enable t3code/no-low-value-comments */
               if (
-                (isElectron && (event.altKey || isLocalEditorFileHref(href))) ||
+                (isElectron &&
+                  (event.altKey ||
+                    isLocalEditorFileHref(href) ||
+                    parseObsidianOpenUrl(href) !== null)) ||
                 loopbackWebPort(href) !== null
               ) {
                 event.preventDefault();
                 event.stopPropagation();
                 void openExternalLink(href);
               }
+              // # DPALUCH - changes END [obsidian-click-ipc]
               return;
             }
             event.preventDefault();
@@ -1580,12 +1595,26 @@ const CHAT_MARKDOWN_COMPONENTS = {
           }}
           onAuxClick={(event) => {
             // A middle-click raises no click event, and the desktop popup handler only passes web links.
+            // # DPALUCH - changes BEGIN [obsidian-click-ipc]: Open validated Obsidian links through desktop IPC.
+            /* oxlint-disable t3code/no-low-value-comments -- Fork policy keeps the previous implementation here. */
+            // if (
+            //   event.button !== 1 ||
+            //   !href ||
+            //   !((isElectron && isLocalEditorFileHref(href)) || loopbackWebPort(href) !== null)
+            // )
+            //   return;
+            /* oxlint-enable t3code/no-low-value-comments */
             if (
               event.button !== 1 ||
               !href ||
-              !((isElectron && isLocalEditorFileHref(href)) || loopbackWebPort(href) !== null)
+              !(
+                (isElectron &&
+                  (isLocalEditorFileHref(href) || parseObsidianOpenUrl(href) !== null)) ||
+                loopbackWebPort(href) !== null
+              )
             )
               return;
+            // # DPALUCH - changes END [obsidian-click-ipc]
             event.preventDefault();
             void openExternalLink(href);
           }}
