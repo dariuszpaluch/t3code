@@ -20,7 +20,7 @@ Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstr
 - **Files:** `apps/web/src/components/ChatMarkdown.tsx`.
 - **Compatibility:** retain the existing Obsidian navigation validator and desktop shell checks. Browser and mobile link handling is unchanged.
 - **Proof:** a temporary adaptation of the existing Markdown permissions test fails before the fix and passes after it. Primary, modified and middle clicks reach the desktop shell with the original URL. Restore the original test after verification; no permanent callback-wiring test is added.
-- **Validation:** existing link tests, changed-file checks and macOS packaging follow this fix.
+- **Validation:** all 71 focused Markdown, Obsidian validator and desktop shell tests pass. Changed-file checks pass, including all 441 tests, typechecks in 54 packages, translations and React Compiler checks. macOS arm64 packaging, payload validation and signature verification pass. Build `v0.1.15-nightly.20261207.5851-dpaluch.obsidian-808f2ada84` is staged for the existing installer to apply after the app closes. Opening the Obsidian application itself was not tested.
 
 <!-- # DPALUCH - changes END [obsidian-click-ipc] -->
 
