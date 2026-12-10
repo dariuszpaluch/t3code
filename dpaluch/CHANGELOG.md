@@ -8,6 +8,24 @@ Record new fork-specific changes here. Use a stable change ID shared with the so
 
 Changes before 2026-11-17 were marked later, in the `fork-backfill` entry. Upstream pull request code that this branch merges is not marked, except the copied `server.priceUsage` code.
 
+<!-- # DPALUCH - changes BEGIN [nightly-20261210]: Update nightly while keeping the useful fork features and removing the unused Jira shortcut. -->
+
+## 2026-12-10
+
+### nightly-20261210
+
+- **Area:** nightly integration, sidebar filters and desktop build.
+- **Change:** merge upstream `v0.1.16-nightly.20261210.6004` (`06d197ab25d0`) into `dpaluch-nightly`. Remove the Jira branch shortcut at the owner's request.
+- **Why:** use the current nightly without maintaining an unused shortcut.
+- **Compatibility:** retain Obsidian note links, session cost and cache, per-account Usage and the Claude monthly reset assumption. Move machine filtering into upstream's isolated, virtualized project menu. Keep the upstream used/remaining limit preference. Keep project-folder actions and the scoped New action on the selected machine.
+- **Cleanup:** remove the Jira link component, helper, tests, toolbar slot and build declarations. Stop syncing closed PR `30730`; its machine-filter implementation stays in this branch.
+- **Files:** `apps/web/src/components/Sidebar.tsx`, `Sidebar.logic.ts`, `Sidebar.browser.test.tsx`, `sidebar/SidebarProjectScopeMenu.tsx`, `chat/ThreadDetailsUsage.tsx`, `ChatView.tsx`, `BranchToolbar.tsx`, `chat/WorkJiraTicketLink.tsx` (deleted), `apps/web/src/lib/workJiraTicket.ts` and its test (deleted), `apps/web/src/vite-env.d.ts`, `apps/web/src/i18n/translations/*.json`, `dpaluch/prs.txt`, and this changelog. Other merged changes come from upstream.
+- **Traceability:** retain the upstream menu function as inactive comments before its replacement. Restoring the toolbar and build declarations to upstream removes the retired Jira markers from those files.
+- **JSON record:** regenerate web translation catalogs from merged source. Preserve existing translations and remove the retired Jira label. JSON does not permit inline markers.
+- **Validation:** web typecheck and focused lint pass. The focused run passes 233 tests; the existing menu performance test also passes after its placeholder and row count follow the retained machine filters. Changed-file checks and desktop packaging are pending.
+
+<!-- # DPALUCH - changes END [nightly-20261210] -->
+
 <!-- # DPALUCH - changes BEGIN [obsidian-click-ipc]: Restore note opening after desktop popup restrictions. -->
 
 ## 2026-12-07

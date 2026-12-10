@@ -4,5 +4,7 @@
 # One PR number per line. Text after # is a comment.
 # A PR that is merged upstream and already in the branch is skipped.
 
-30730 # feat(web): filter sidebar threads by machine
+# DPALUCH - changes BEGIN [nightly-20261210]: Stop syncing the closed machine filter PR; its code stays in this branch.
+# 30730 # feat(web): filter sidebar threads by machine
+# DPALUCH - changes END [nightly-20261210]
 # DPALUCH - changes END [sync-script]
